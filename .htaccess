@@ -1,0 +1,91 @@
+# ============================================================
+# Capim Cidreira Spa — Configuração de Segurança HTTP
+# ============================================================
+
+# Ativa o módulo de headers (já habilitado na Hostinger)
+<IfModule mod_headers.c>
+
+    # Impede que o site seja carregado dentro de um iframe (anti-clickjacking)
+    Header always set X-Frame-Options "DENY"
+
+    # Impede que o navegador tente "adivinhar" o tipo do arquivo (anti-MIME sniffing)
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Controla quais informações de origem são enviadas ao navegar para outros sites
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Força HTTPS por 1 ano após o primeiro acesso seguro
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+    # Política de permissões — desativa recursos sensíveis não usados pelo site
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+    # Content Security Policy — permite apenas origens confiáveis usadas pelo site:
+    # - Google Fonts (estilos e fontes)
+    # - Supabase (banco de dados)
+    # O SDK Supabase é empacotado localmente pelo Vite.
+    # - InfinitePay (checkout de pagamento)
+    # - WhatsApp (links de agendamento)
+    Header always set Content-Security-Policy "\
+default-src 'self'; \
+script-src 'self'; \
+style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; \
+font-src 'self' https://fonts.gstatic.com; \
+img-src 'self' data: https: blob:; \
+connect-src 'self' https://fohlocbpwsqxseiwnzvl.supabase.co; \
+frame-src https://checkout.infinitepay.io; \
+form-action 'self'; \
+base-uri 'self'; \
+frame-ancestors 'none'; \
+object-src 'none';"
+
+</IfModule>
+
+# Recursos gerados pelo Vite possuem nome versionado e podem ficar em cache por mais tempo.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(jpg|jpeg|png|webp)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    <FilesMatch "\.(html|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# ============================================================
+# Protege arquivos sensíveis de acesso direto por URL
+# ============================================================
+
+# O login usa Supabase Auth; a autorização dos dados depende das políticas RLS
+# configuradas no Supabase. Ocultar o painel no frontend não protege o banco.
+
+# Bloqueia acesso ao arquivo de log do webhook
+<Files "infinitepay-webhook.log">
+    Require all denied
+</Files>
+
+# Bloqueia acesso a qualquer arquivo .log
+<FilesMatch "\.log$">
+    Require all denied
+</FilesMatch>
+
+# Bloqueia acesso direto a arquivos de configuração PHP (ex: capim_config.php se por engano for parar aqui)
+<FilesMatch "config\.php$">
+    Require all denied
+</FilesMatch>
+
+# Impede listagem e exposição acidental de configuração, backups e metadados.
+Options -Indexes
+<FilesMatch "(?i)(^\.(env|git|ht)|\.(sql|bak|backup|old|log)$|^(package(-lock)?\.json|vite\.config\.[cm]?js)$)">
+    Require all denied
+</FilesMatch>

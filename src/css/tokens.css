@@ -1,0 +1,36 @@
+/* ===================================
+   Design Tokens & CSS Variables
+   =================================== */
+:root {
+    /* Colors */
+    --color-dark-bg: #0A0A0A;
+    --color-light-bg: #C2B280;
+    --color-accent: #FFFFFF;
+    --color-text-light: #FFFFFF;
+    --color-text-dark: #2D2D2D;
+    --color-overlay: rgba(10, 10, 10, 0.7);
+
+    /* Typography */
+    --font-heading: 'Cormorant', serif;
+    --font-body: 'Work Sans', sans-serif;
+
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 2rem;
+    --spacing-lg: 4rem;
+    --spacing-xl: 6rem;
+
+    /* Transitions */
+    --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Borders */
+    --border-radius-sm: 8px;
+    --border-radius-md: 16px;
+    --border-radius-full: 50%;
+
+    /* Shadows */
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --shadow-hard: 0 10px 40px rgba(0, 0, 0, 0.2);
+}

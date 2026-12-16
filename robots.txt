@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /infinitepay-webhook.php
+
+Sitemap: https://capimcidreiraspa.com.br/sitemap.xml

@@ -1,0 +1,299 @@
+Análise com base no código em site capim - Copia: landing + checkout + admin + webhook PHP + Supabase.
+
+───
+
+Visão geral
+
+┌──────────────────┬─────────────────────────────────────────────────────────────────────────────┐
+│ Aspecto          │ Situação                                                                    │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────┤
+│ Tipo             │ Site one-page estático (HTML/CSS/JS) hospedado na Hostinger                 │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────┤
+│ Backend          │ Supabase (serviços, promoções, combos, pedidos) + webhook PHP (InfinitePay) │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────┤
+│ Pagamentos       │ InfinitePay (redirect checkout)                                             │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────┤
+│ Admin            │ admin.html com Auth Supabase                                                │
+├──────────────────┼─────────────────────────────────────────────────────────────────────────────┤
+│ Escala do código │ ~1.400 linhas JS · ~3.300 CSS · ~1.100 admin · monólito                     │
+└──────────────────┴─────────────────────────────────────────────────────────────────────────────┘
+
+É um projeto já bem avançado para spa local: SEO, checkout, promoções, combos e painel. O desenho visual é sofisticado. Os problemas mais graves estão em pagamentos, URLs de produção e consistência de dados.
+
+───
+
+1. Estética e UX
+
+O que funciona bem
+
+• Identidade visual forte: preto (#0A0A0A) + dourado/areia (#C2B280), tipografia Cormorant + Work Sans — combina com spa terapêutico premium.
+• Hero split-screen com parallax no desktop: impacto de “marca de luxo”.
+• Design system com tokens CSS (:root) — base sólida e consistente.
+• Microinterações: accordion de serviços, fade-in no scroll, badges, hover em cards.
+• Seção “Monte Seu Ritual”: wizard emocional + painel de sumário — diferencial de produto, não só catálogo.
+• Depoimentos reais do Google e bio da Dra. Edilene reforçam autoridade.
+
+Problemas estéticos / de UX
+
+┌──────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────┐
+│ Problema                                                 │ Impacto                                              │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Hero depende de Unsplash (painel esquerdo)               │ Imagem genérica, não da marca; quebra se a URL       │
+│                                                          │ externa falhar                                       │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Bio da Dra. muito longa (muitos parágrafos densos)       │ Em mobile vira “muro de texto”; cansa e perde        │
+│                                                          │ conversão                                            │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Duas áreas de “Combos” (#combos no catálogo + #combo     │ Confusão de navegação e conteúdo duplicado           │
+│ builder)                                                 │                                                      │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Banner “Promoções” com 🔥 e animações fortes             │ Conflita com o tom sereno/premium do resto do site   │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Bottom nav fixa                                          │ Ocupa altura; sticky bar de combo + nav competem no  │
+│                                                          │ mobile                                               │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Preço só no accordion aberto                             │ Cliente não compara preços sem clicar em cada item   │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ Favicon / apple-touch-icon referenciados, mas não estão  │ Aba do navegador e “Add to Home” sem ícone           │
+│ na pasta                                                 │                                                      │
+├──────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────┤
+│ CSS morto (menu overlay completo)                        │ ~100+ linhas sem uso no HTML                         │
+└──────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────┘
+
+Nota estética
+
+7,5/10 — visual premium e coerente, com refinamentos de hierarquia, fotos próprias e menos “urgência promocional” para fechar o tom spa.
+
+───
+
+2. Arquitetura
+
+┌─────────────┐     anon key      ┌──────────────────┐
+│  index.html │ ───────────────►  │     Supabase     │
+│  + main.js  │   SELECT/INSERT   │ spa_services     │
+└──────┬──────┘                   │ spa_promotions   │
+       │                          │ spa_combos       │
+       │ checkout redirect        │ spa_orders       │
+       ▼                          │ storage spa-images│
+┌──────────────────┐              └────────▲─────────┘
+│  InfinitePay     │                       │
+│  checkout        │── webhook POST ───────┤
+└──────────────────┘                       │
+                              ┌────────────┴──────────┐
+                              │ infinitepay-webhook.php│
+                              │ + capim_config.php     │
+                              │   (fora do public_html)│
+                              └───────────────────────┘
+┌─────────────┐
+│ admin.html  │ ── Auth + CRUD (bloqueado no .htaccess)
+└─────────────┘
+
+Pontos fortes da arquitetura
+
+• Separação razoável: front público, admin, webhook server-side.
+• Service role key fora do public_html (bom hábito).
+• Headers de segurança no .htaccess (HSTS, X-Frame-Options, CSP).
+• Checkout tenta revalidar preço no banco (para serviços simples).
+• Sanitização XSS (escHtml / escapeHtml) no front e no admin.
+• SEO: canonical, OG, Twitter, JSON-LD LocalBusiness, sitemap, robots.
+
+Fragilidades estruturais
+
+1. Monólito front — main.js e style.css gigantes; combos, promoções e checkout no mesmo arquivo dificultam manutenção.
+2. Admin monolítico — HTML + CSS inline + JS inline (~1.100 linhas).
+3. Sem build/bundler — sem minificação, TypeScript, testes ou CI.
+4. Sem camada de API própria — o browser fala direto com Supabase e monta a URL da InfinitePay; regras de negócio de preço ficam no cliente.
+5. Config hard-coded — URL do site, handle InfinitePay, WhatsApp e chaves espalhados em JS.
+6. .htaccess bloqueia admin.html por completo (Deny from all) — o painel não abre por URL pública. Ou está inacessível em produção, ou a regra precisa de allow por IP/VPN. Do jeito que está, o admin na pasta pública é um falso positivo de “protegido”.
+
+───
+
+3. Falhas críticas (corrigir antes de confiar em produção)
+
+🔴 1. URL do site errada no checkout / webhook
+
+    const SITE_URL      = "https://aquamarine-hummingbird-277787.hostingersite.com";
+    const WEBHOOK_URL   = `${SITE_URL}/infinitepay-webhook.php`;
+
+SEO e schema usam https://capimcidreiraspa.com.br/.
+Efeito: redirect pós-pagamento, webhook_url e referrer podem ir para o subdomínio antigo da Hostinger → pedidos sem confirmação, cliente “some” do domínio certo.
+
+───
+
+🔴 2. Promoção cobra preço cheio (bug de negócio)
+
+Fluxo atual:
+
+1. Botão da promo abre o modal com promoPrice.
+2. No submit, se não for combo, o código rebusca o preço em spa_services e sobrescreve com o preço normal.
+
+Resultado: o cliente vê R$ 99, mas a InfinitePay recebe o valor cheio.
+Isso quebra confiança e gera chargeback/reclamação.
+
+Correção: revalidar preço em spa_promotions (promo ativa + promo_price) ou ter endpoint server-side que calcula o valor final.
+
+───
+
+🔴 3. Combos aceitam preço do cliente (fraude)
+
+Com isCombo = true, o preço não é revalidado no banco — usa o valor do pendingOrder (manipulável no DevTools).
+Desconto de combo é calculado só no front.
+
+Correção: recalcular no servidor (ou Edge Function): somar service_ids + aplicar % de spa_combos / regra de desconto progressivo.
+
+───
+
+🔴 4. Webhook sem autenticação + default “pago”
+
+• Qualquer POST em infinitepay-webhook.php?order_id=... pode marcar pedido como pago.
+• notifyPaymentReturn no front manda status: paid só por ?payment=success na URL (forjável).
+• inferOrderStatus() retorna 'paid' por padrão se o payload for ambíguo.
+
+Correção: validar assinatura/secret da InfinitePay; não confiar no redirect do browser; default de status incerto = webhook_received / pending, nunca paid.
+
+───
+
+🔴 5. WhatsApp inconsistente
+
+┌────────────────────┬────────────────────────────────┐
+│ Local              │ Número                         │
+├────────────────────┼────────────────────────────────┤
+│ Hero / footer HTML │ wa.me/34998080654 (falta o 55) │
+├────────────────────┼────────────────────────────────┤
+│ main.js            │ 5534998080654 (correto)        │
+└────────────────────┴────────────────────────────────┘
+
+Em vários celulares/WhatsApp o link sem DDI falha ou abre errado.
+
+───
+
+🟠 6. Admin “protegido” de forma frágil
+
+• Bloqueio total no .htaccess pode impedir uso legítimo.
+• Se a regra for removida, o HTML do admin fica público (login existe, mas a superfície de ataque aumenta).
+• RLS do Supabase precisa estar bem fechado (anon só SELECT em serviços/promos; INSERT em orders com validação; admin só com role autenticada). Sem ver as policies, isso é um risco residual alto.
+
+───
+
+🟠 7. Limite de terapias no combo inconsistente
+
+• Estado inicial: maxItems: 3
+• Admin: “máx. 3”
+• getMaxItems() retorna 4
+• Copy do HTML: “até 4 experiências”
+
+UX e regras de desconto ficam ambíguas.
+
+───
+
+4. Outros problemas (média prioridade)
+
+┌──────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Área             │ Issue                                                                                        │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Checkout         │ Dois listeners de submit (original + clone do form) — frágil, fácil de regressar             │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Acessibilidade   │ Poucos aria-* nos accordions; foco preso em modais incompleto; contraste dourado/escuro ok,  │
+│                  │ mas ícones só emoji                                                                          │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Performance      │ CSS ~85 KB, JS ~70 KB sem minify; fontes Google sem font-display explícito no CSS local;     │
+│                  │ Unsplash no hero                                                                             │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ SEO              │ Sitemap só com home; seções âncora não viram URLs; lastmod ok                                │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Horário no       │ Horário fixo no JSON-LD — se for diferente na prática, Google marca inconsistência           │
+│ schema           │                                                                                              │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Mobile hero      │ Split vira stack; CTAs circulares no meio podem cobrir conteúdo; revisar em 375px            │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Pedido de combo  │ Grava só service_name agregado; sem service_ids no order — operação perde detalhe do que foi │
+│                  │ vendido                                                                                      │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Imagens          │ Sem WebP, sem srcset, poucas dimensões explícitas (CLS)                                      │
+├──────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Logs             │ Webhook grava payload (pode ter PII) em arquivo no servidor                                  │
+└──────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+───
+
+5. Melhorias recomendadas (priorizadas)
+
+P0 — segurança e dinheiro (fazer agora)
+
+1. Unificar SITE_URL / domínio canônico (capimcidreiraspa.com.br) em checkout, webhook e redirects.
+2. Corrigir preço de promoção com revalidação em spa_promotions.
+3. Corrigir preço de combo no backend (não confiar no cliente).
+4. Autenticar webhook InfinitePay; remover “pago por default”; não marcar pago só pelo redirect.
+5. Corrigir WhatsApp com DDI 55 em todos os links.
+6. Revisar RLS Supabase: o que anon pode INSERT/UPDATE/DELETE.
+
+P1 — produto e conversão
+
+1. Mostrar preço (e duração) na linha fechada do accordion.
+2. Encurtar bio (resumo + “ler mais”) ou abas.
+3. Unificar Combos: catálogo simples ou builder — não os dois competindo.
+4. Suavizar visual de promoções (menos 🔥, mais “experiência da semana”).
+5. Incluir service_ids / breakdown no pedido.
+6. Favicon real + OG image otimizada (1200×630).
+
+P2 — arquitetura e manutenção
+
+1. Extrair módulos: checkout.js, combos.js, promos.js, services.js.
+2. Config central (config.js ou env no build) para URL, WhatsApp, handles.
+3. Edge Function / PHP “create-checkout” que cria order + devolve URL InfinitePay.
+4. Admin fora do public (subdomínio, Basic Auth, ou allowlist IP) + remover Deny from all cego ou documentar acesso.
+5. Minificar assets, lazy load de seções pesadas, fotos próprias no hero.
+6. Testes manuais de fluxo: serviço → promo → combo → webhook → admin “Vendas”.
+
+P3 — polish
+
+1. Máscara de telefone no checkout.
+2. Loading skeleton nos grids (em vez de vazio).
+3. prefers-reduced-motion para animações.
+4. Página de política de privacidade / termos (LGPD — coleta nome, e-mail, telefone).
+5. Analytics (GA4 / Meta Pixel) se fizer sentido comercial.
+
+───
+
+6. Notas por camada
+
+Front (index.html + style.css + main.js)
+Bom produto visual e de features. Código cresceu por acréscimo (patches de combo em cima do checkout). Refatorar checkout único e regras de preço.
+
+Admin
+Funcional para o tamanho do negócio (CRUD serviços, promos, combos, lista de vendas). Falta ordenação drag-and-drop, preview no site e métricas simples (faturamento do dia).
+
+Webhook PHP
+Estrutura e logs bons; falta a camada de confiança (assinatura + status conservador).
+
+SEO / trust
+Acima da média de site de spa local. Fortalecer com fotos reais, reviews atualizados e domínio único em todo o funil de pagamento.
+
+───
+
+7. Veredito
+
+┌─────────────────────────┬────────────┬───────────────────────────────────────────────────────┐
+│ Critério                │ Nota       │ Comentário                                            │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ Estética                │ 7,5/10     │ Premium e coerente; excesso de promo e texto longo    │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ UX de conversão         │ 6,5/10     │ Compra + WhatsApp ok; preço/promo/combo confusos      │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ Arquitetura             │ 6/10       │ Stack certa para o porte; monólito e lógica no client │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ Segurança / pagamentos  │ 4/10       │ Bugs graves de preço, URL e webhook                   │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ SEO local               │ 8/10       │ Bem trabalhado                                        │
+├─────────────────────────┼────────────┼───────────────────────────────────────────────────────┤
+│ Prontidão para produção │ Não, ainda │ Só após P0                                            │
+└─────────────────────────┴────────────┴───────────────────────────────────────────────────────┘
+
+Resumo em uma frase: o site parece de spa de alto padrão e já tem features avançadas (admin, promo, combo, checkout), mas não se pode confiar no funil de pagamento até corrigir domínio, preço de promo/combo e autenticação do webhook.
+
+───
+
+Se quiser, no próximo passo posso:
+
+1. Corrigir os P0 (SITE_URL, WhatsApp, preço de promo, hardening do webhook), ou
+2. Montar um plano de refatoração do checkout/combos com checklist de testes.

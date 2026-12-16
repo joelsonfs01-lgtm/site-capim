@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+capim_config.php
+backups/
+releases/
+tmp/
+output/
+.kombai/
+.DS_Store
+Thumbs.db
+*.log

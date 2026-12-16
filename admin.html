@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Painel Administrativo | Capim Cidreira Spa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="src/css/admin.css">
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <h2 class="admin-title" style="margin-bottom: 20px;">Painel Administrativo</h2>
+            <p style="color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-bottom: 20px;">Entre com sua conta do RotiLeve.</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="adminEmail">E-mail</label>
+                    <input type="email" id="adminEmail" class="form-control" placeholder="seu@email.com" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Senha</label>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="Sua senha..." autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; margin-top: 15px;">Entrar</button>
+            </form>
+
+            <button type="button" id="forgotPasswordBtn" class="forgot-password-btn">Esqueci minha senha</button>
+            <form id="mfaForm" hidden>
+                <label for="mfaCode">Código do aplicativo autenticador</label>
+                <input id="mfaCode" class="form-control" type="text" inputmode="numeric"
+                    autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <button class="btn btn-primary" type="submit">Confirmar código</button>
+                <button class="forgot-password-btn" id="cancelMfa" type="button">Usar outra conta</button>
+            </form>
+            <p id="resetPasswordMessage" class="auth-message" aria-live="polite"></p>
+            <p id="loginError" style="color: #ff6b6b; margin-top: 15px; display: none; font-size: 0.9rem;">E-mail ou senha incorretos.</p>
+
+            <div id="passwordRecoveryPanel" class="password-recovery-panel" hidden>
+                <h3>Definir nova senha</h3>
+                <p>Digite uma nova senha para acessar o painel administrativo.</p>
+                <form id="passwordRecoveryForm">
+                    <div class="form-group">
+                        <label for="newAdminPassword">Nova senha</label>
+                        <input type="password" id="newAdminPassword" class="form-control" minlength="8" autocomplete="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmAdminPassword">Confirmar nova senha</label>
+                        <input type="password" id="confirmAdminPassword" class="form-control" minlength="8" autocomplete="new-password" required>
+                    </div>
+                    <button type="submit" id="saveNewPasswordBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Salvar nova senha</button>
+                </form>
+                <p id="passwordRecoveryMessage" class="auth-message" aria-live="polite"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="admin-container">
+        <header class="admin-header">
+            <div>
+                <a href="index.html" class="home-btn">← Voltar para o Site</a>
+                <h1 class="admin-title">Painel Administrativo</h1>
+            </div>
+            <button id="logoutBtn" class="btn btn-secondary">Sair</button>
+        </header>
+
+        <!-- Admin Tabs -->
+        <div style="display:flex; gap:12px; margin-bottom: var(--spacing-md); border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:0;">
+            <button id="tabServicesBtn" class="admin-tab-btn admin-tab-active" type="button">Gerenciar Serviços</button>
+            <button id="tabPromosBtn" class="admin-tab-btn" type="button">Promoções da Semana</button>
+        </div>
+
+        <!-- Tab: Serviços -->
+        <div id="tabServices">
+        <div class="admin-grid">
+            <!-- Form Column -->
+            <div class="panel-box">
+                <h3 id="formTitle">Adicionar Novo Serviço</h3>
+                <form id="serviceForm">
+                    <input type="hidden" id="serviceId">
+
+                    <div class="form-group">
+                        <label for="serviceCategory">Categoria</label>
+                        <select id="serviceCategory" class="form-control" required>
+                            <option value="massage">Massagens</option>
+                            <option value="feet">Pernas e Pés</option>
+                            <option value="scalp">Scalp Therapy (Spa da Cabeça)</option>
+                            <option value="combos">Combos</option>
+                            <option value="voucher">Voucher</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serviceName">Nome do Serviço</label>
+                        <input type="text" id="serviceName" class="form-control" required placeholder="Ex: Massagem Relaxante">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serviceDuration">Duração</label>
+                        <input type="text" id="serviceDuration" class="form-control" required placeholder="Ex: 50 minutos ou 1:20h">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="servicePrice">Preço (R$)</label>
+                        <input type="number" id="servicePrice" class="form-control" required step="0.01" placeholder="Ex: 150.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serviceDescription">Descrição</label>
+                        <textarea id="serviceDescription" class="form-control" rows="4" required placeholder="Descrição detalhada dos benefícios e técnicas..."></textarea>
+                    </div>
+
+                    <!-- Details field for items like list (Scalp Therapy) -->
+                    <div class="form-group">
+                        <label for="serviceDetails">Detalhes da Sessão (Um por linha - Opcional)</label>
+                        <textarea id="serviceDetails" class="form-control" rows="4" placeholder="Ex:&#10;Terapia com água morna&#10;Hidratação dos cabelos"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Imagem do Serviço</label>
+                        <div id="uploadArea" class="upload-area">
+                            <span id="uploadText">Clique ou Arraste uma imagem para fazer upload</span>
+                            <input type="file" id="imageFile" accept="image/*" style="display: none;">
+                            <img id="imagePreview" class="upload-area-preview" src="" alt="Preview">
+                        </div>
+                        <input type="text" id="serviceImageUrl" class="form-control" placeholder="Ou cole a URL direta de uma imagem...">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="serviceFeatured">
+                        <label for="serviceFeatured">Serviço em Destaque (Featured)</label>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="serviceBadge">Badge de Destaque (Opcional)</label>
+                        <input type="text" id="serviceBadge" class="form-control" placeholder="Ex: Golden, Master, Exclusivo">
+                    </div>
+
+                    <div style="margin-top: 30px; display: flex; gap: 10px;">
+                        <button type="submit" id="saveBtn" class="btn btn-primary" style="flex: 1;">Salvar Serviço</button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- List Column -->
+            <div class="panel-box">
+                <h3>Serviços Atuais</h3>
+                <div id="servicesList" style="max-height: 700px; overflow-y: auto;">
+                    <p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: var(--spacing-md);">Carregando serviços...</p>
+                </div>
+            </div>
+        </div>
+
+        <section id="checkoutAlerts" class="panel-box" aria-label="Tentativas de compra" style="margin-top: var(--spacing-md); border: 1px solid #b99442;" hidden></section>
+        <div class="panel-box" style="margin-top: var(--spacing-md);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <h3>Vendas Recentes</h3>
+                <button id="refreshOrders" type="button" class="btn btn-secondary">Atualizar vendas</button>
+            </div>
+            <p id="ordersSyncStatus" class="service-list-meta" role="status"></p>
+            <div id="ordersList" style="max-height: 520px; overflow-y: auto;">
+                <p style="text-align: center; color: rgba(255, 255, 255, 0.5); padding: var(--spacing-md);">Carregando vendas...</p>
+            </div>
+        </div>
+        </div><!-- /tabServices -->
+
+        <!-- Tab: Promoções da Semana -->
+        <div id="tabPromos" style="display:none;">
+            <div class="admin-grid">
+                <div class="panel-box">
+                    <h3>Promoção automática</h3>
+                    <p class="service-list-meta">Uma terapia é sorteada por semana com <strong>10% de desconto</strong>, sem precisar selecionar ou cadastrar uma promoção.</p>
+                    <p class="service-list-meta">A semana começa na segunda-feira, às 00h, pelo horário de Brasília. Todos os visitantes veem a mesma oferta.</p>
+                    <p class="service-list-meta">Participam massagens, terapias para pernas e pés e Scalp Therapy. Combos e vouchers ficam fora do sorteio.</p>
+                    <p class="service-list-meta">Se houver outra terapia disponível, a escolhida na semana anterior não se repete.</p>
+                </div>
+                <div class="panel-box">
+                    <h3>Promoção desta semana</h3>
+                    <div id="promosList" class="service-list-meta" aria-live="polite">
+                        <p>Carregando promoção da semana...</p>
+                    </div>
+                    <button id="refreshWeeklyPromotion" type="button" class="btn btn-secondary">Atualizar visualização</button>
+                </div>
+            </div>
+        </div><!-- /tabPromos -->
+    </div>
+
+    <script type="module" src="/admin.js"></script>
+</body>
+
+</html>
