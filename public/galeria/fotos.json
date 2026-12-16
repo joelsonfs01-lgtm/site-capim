@@ -1,43 +1,87 @@
 [
   {
     "category": "ambientes",
-    "alt": "Corredor externo do Capim-Cidreira Spa cercado por plantas e jardim",
-    "title": "Um caminho para desacelerar",
-    "src": "/galeria/ambiente-jardim-ensaio-2026.jpg",
-    "thumb": "/galeria/thumbs/ambiente-jardim-ensaio-2026.webp",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 1",
+    "title": "Novo espaço Capim-Cidreira",
+    "src": "/galeria/ambiente-2026-01.jpeg",
     "featured": true
   },
   {
     "category": "ambientes",
-    "alt": "Sala de atendimento do Capim-Cidreira Spa com poltrona, maca e iluminação acolhedora",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 2",
+    "title": "Acolhimento e tranquilidade",
+    "src": "/galeria/ambiente-2026-02.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 3",
     "title": "Um ambiente preparado para você",
-    "src": "/galeria/ambiente-sala-terapias-ensaio-2026.jpg",
-    "thumb": "/galeria/thumbs/ambiente-sala-terapias-ensaio-2026.webp",
+    "src": "/galeria/ambiente-2026-03.jpeg",
     "featured": false
   },
   {
     "category": "ambientes",
-    "alt": "Poltrona preparada para uma experiência de cuidado com os pés no Capim-Cidreira Spa",
-    "title": "Acolhimento desde o primeiro momento",
-    "src": "/galeria/ambiente-poltrona-escalda-pes-ensaio-2026.jpg",
-    "thumb": "/galeria/thumbs/ambiente-poltrona-escalda-pes-ensaio-2026.webp",
-    "featured": false
-  },
-  {
-    "category": "ambientes",
-    "alt": "Maca preparada com mantas e detalhes delicados em uma sala do Capim-Cidreira Spa",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 4",
     "title": "Conforto em cada detalhe",
-    "src": "/galeria/ambiente-maca-relaxamento-ensaio-2026.jpg",
-    "thumb": "/galeria/thumbs/ambiente-maca-relaxamento-ensaio-2026.webp",
+    "src": "/galeria/ambiente-2026-04.jpeg",
     "featured": false
   },
   {
-    "src": "/galeria/20260825_131053-galeria.jpg",
     "category": "ambientes",
-    "alt": "Espaço acolhedor do Capim-Cidreira Spa com poltrona, almofadas e decoração",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 5",
     "title": "Um espaço para desacelerar",
-    "featured": false,
-    "thumb": "/galeria/thumbs/20260825_131053-galeria.webp"
+    "src": "/galeria/ambiente-2026-05.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 6",
+    "title": "Harmonia e bem-estar",
+    "src": "/galeria/ambiente-2026-06.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 7",
+    "title": "Cuidado e serenidade",
+    "src": "/galeria/ambiente-2026-07.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 8",
+    "title": "Detalhes que acolhem",
+    "src": "/galeria/ambiente-2026-08.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 9",
+    "title": "Pausa e relaxamento",
+    "src": "/galeria/ambiente-2026-09.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 10",
+    "title": "Atmosfera de descanso",
+    "src": "/galeria/ambiente-2026-10.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 11",
+    "title": "Leveza em cada canto",
+    "src": "/galeria/ambiente-2026-11.jpeg",
+    "featured": false
+  },
+  {
+    "category": "ambientes",
+    "alt": "Novo ambiente do Capim-Cidreira Spa — foto 12",
+    "title": "Nosso novo endereço",
+    "src": "/galeria/ambiente-2026-12.jpeg",
+    "featured": false
   },
   {
     "category": "atendimentos",
