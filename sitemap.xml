@@ -12,6 +12,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://capimcidreiraspa.com.br/voucher.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://capimcidreiraspa.com.br/politica-de-compra.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
